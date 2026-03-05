@@ -1,0 +1,4095 @@
+basePath: /api/v1
+definitions:
+  greendit-server_internal_domain_post.ContentBlockType:
+    enum:
+    - text
+    - image
+    - video
+    - link
+    - poll
+    type: string
+    x-enum-comments:
+      BlockTypeImage: 图片
+      BlockTypeLink: 链接
+      BlockTypePoll: 投票
+      BlockTypeText: 文本
+      BlockTypeVideo: 视频
+    x-enum-descriptions:
+    - 文本
+    - 图片
+    - 视频
+    - 链接
+    - 投票
+    x-enum-varnames:
+    - BlockTypeText
+    - BlockTypeImage
+    - BlockTypeVideo
+    - BlockTypeLink
+    - BlockTypePoll
+  greendit-server_internal_domain_post.PostStatus:
+    enum:
+    - draft
+    - published
+    - removed
+    - locked
+    - archived
+    type: string
+    x-enum-comments:
+      PostStatusArchived: 已归档
+      PostStatusDraft: 草稿
+      PostStatusLocked: 已锁定
+      PostStatusPublished: 已发布
+      PostStatusRemoved: 已删除
+    x-enum-descriptions:
+    - 草稿
+    - 已发布
+    - 已删除
+    - 已锁定
+    - 已归档
+    x-enum-varnames:
+    - PostStatusDraft
+    - PostStatusPublished
+    - PostStatusRemoved
+    - PostStatusLocked
+    - PostStatusArchived
+  greendit-server_internal_dto.APIResponse:
+    properties:
+      code:
+        description: 响应状态码
+        type: integer
+      data:
+        description: 响应数据
+      error:
+        description: 错误信息
+      message:
+        description: 响应消息
+        type: string
+    type: object
+  greendit-server_internal_dto.BatchRevokeMessageRequest:
+    properties:
+      message_ids:
+        description: 消息ID列表（必填）
+        items:
+          type: integer
+        type: array
+      reason:
+        description: 撤回原因（可选，最大100字符）
+        example: 清理消息
+        maxLength: 100
+        type: string
+    required:
+    - message_ids
+    type: object
+  greendit-server_internal_dto.BotInfoResponse:
+    properties:
+      avatar:
+        description: Bot 头像URL
+        type: string
+      bio:
+        description: Bot 简介
+        type: string
+      id:
+        description: Bot 用户ID
+        type: integer
+      model:
+        description: 使用的模型名称（如 gpt-4、claude-3）
+        type: string
+      provider:
+        description: AI 服务提供商（如 openai、anthropic）
+        type: string
+      username:
+        description: Bot 用户名
+        type: string
+    type: object
+  greendit-server_internal_dto.BotStatsResponse:
+    properties:
+      avg_response_time_ms:
+        description: 平均响应时间（毫秒）
+        type: integer
+      failed_count:
+        description: 失败次数
+        type: integer
+      success_count:
+        description: 成功次数
+        type: integer
+      success_rate:
+        description: 成功率（0-1）
+        type: number
+      total_interactions:
+        description: 总交互次数
+        type: integer
+      total_tokens_used:
+        description: 总消耗 Token 数
+        type: integer
+    type: object
+  greendit-server_internal_dto.BroadcastNotificationRequest:
+    properties:
+      content:
+        description: 通知内容（必填）
+        example: The system will be down...
+        type: string
+      metadata:
+        additionalProperties: true
+        description: 元数据（可选）
+        type: object
+      priority:
+        description: 优先级（可选）
+        example: 2
+        type: integer
+      title:
+        description: 通知标题（必填）
+        example: System Maintenance Notice
+        type: string
+      type:
+        description: 通知类型（必填）
+        example: system
+        type: string
+      user_ids:
+        description: 目标用户ID列表（可选，为空则广播给所有用户）
+        items:
+          type: integer
+        type: array
+    required:
+    - content
+    - title
+    - type
+    type: object
+  greendit-server_internal_dto.BulkMessageOperationRequest:
+    properties:
+      message_ids:
+        description: 私信ID列表（必填）
+        items:
+          type: integer
+        type: array
+    required:
+    - message_ids
+    type: object
+  greendit-server_internal_dto.BulkOperationRequest:
+    properties:
+      notification_ids:
+        description: 通知ID列表（必填）
+        items:
+          type: integer
+        type: array
+    required:
+    - notification_ids
+    type: object
+  greendit-server_internal_dto.CommunityMinimalDTO:
+    properties:
+      icon:
+        description: 社区图标
+        type: string
+      id:
+        description: 社区ID
+        type: integer
+      name:
+        description: 社区名称
+        type: string
+    type: object
+  greendit-server_internal_dto.ContentBlockRequest:
+    properties:
+      content:
+        description: 文本内容（最大2000字符）
+        example: This is the post content
+        maxLength: 2000
+        type: string
+      metadata:
+        additionalProperties: true
+        description: JSON格式的扩展数据
+        type: object
+      order:
+        description: 排序顺序（可选，服务端会自动处理）
+        example: 0
+        type: integer
+      title:
+        description: 标题（最大300字符）
+        example: Section Title
+        maxLength: 300
+        type: string
+      type:
+        allOf:
+        - $ref: '#/definitions/greendit-server_internal_domain_post.ContentBlockType'
+        description: 内容块类型（必填）
+        enum:
+        - text
+        - image
+        - video
+        - link
+        - poll
+        example: text
+      url:
+        description: 资源URL（最大1000字符）
+        example: https://...
+        maxLength: 1000
+        type: string
+    required:
+    - type
+    type: object
+  greendit-server_internal_dto.CreateCommentRequest:
+    properties:
+      content:
+        description: 评论内容（必填，最大2000字符）
+        example: This is a great post!
+        maxLength: 2000
+        minLength: 1
+        type: string
+      parent_id:
+        description: 父评论ID（可选，用于回复评论）
+        example: 123
+        type: integer
+    required:
+    - content
+    type: object
+  greendit-server_internal_dto.CreateCommunityRequest:
+    properties:
+      banner:
+        description: 社区横幅URL（可选）
+        example: https://example.com/banner.jpg
+        type: string
+      description:
+        description: 社区描述（必填，至少1字符）
+        example: A community for Go developers
+        minLength: 1
+        type: string
+      icon:
+        description: 社区头像URL（可选）
+        example: https://example.com/icon.jpg
+        type: string
+      name:
+        description: 社区名称（必填，3-50字符）
+        example: golang
+        maxLength: 50
+        minLength: 3
+        type: string
+      rules:
+        description: 社区规则（可选）
+        example: Please follow community guidelines
+        type: string
+    required:
+    - description
+    - name
+    type: object
+  greendit-server_internal_dto.CreatePostRequest:
+    properties:
+      community_id:
+        description: 所属子论坛ID（必填）
+        example: 1
+        type: integer
+      content_blocks:
+        description: 内容块列表（必填，至少1个，最多20个）
+        items:
+          $ref: '#/definitions/greendit-server_internal_dto.ContentBlockRequest'
+        maxItems: 20
+        minItems: 1
+        type: array
+      summary:
+        description: 帖子摘要（可选，最大500字符）
+        example: A brief summary
+        maxLength: 500
+        type: string
+      tags:
+        description: 标签列表（可选，最多10个标签，每个标签最大50字符）
+        items:
+          type: string
+        maxItems: 10
+        type: array
+      title:
+        description: 帖子标题（必填，1-300字符）
+        example: My first post
+        maxLength: 300
+        minLength: 1
+        type: string
+    required:
+    - community_id
+    - content_blocks
+    - title
+    type: object
+  greendit-server_internal_dto.DirectMessageRequest:
+    properties:
+      content:
+        description: 消息内容（必填）
+        example: Quick message!
+        minLength: 1
+        type: string
+      message_type:
+        description: 消息类型（text, image, file等）
+        example: text
+        type: string
+      subject:
+        description: 消息主题（可选）
+        example: Hello
+        type: string
+      to_user_id:
+        description: 接收者用户ID（必填）
+        example: 123
+        type: integer
+    required:
+    - content
+    - message_type
+    - to_user_id
+    type: object
+  greendit-server_internal_dto.LoginRequest:
+    properties:
+      password:
+        description: 密码（必填，最大100字符）
+        example: SecurePass123
+        maxLength: 100
+        type: string
+      username:
+        description: 用户名或邮箱（必填，最大255字符）
+        example: john_doe
+        maxLength: 255
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  greendit-server_internal_dto.NotificationSettingsRequest:
+    properties:
+      settings:
+        additionalProperties:
+          type: boolean
+        description: 通知设置（必填）
+        type: object
+    required:
+    - settings
+    type: object
+  greendit-server_internal_dto.NotificationStatsResponse:
+    properties:
+      notifications_by_type:
+        additionalProperties:
+          type: integer
+        description: 按类型分组的通知数
+        type: object
+      total_notifications:
+        description: 总通知数
+        example: 150
+        type: integer
+      unread_notifications:
+        description: 未读通知数
+        example: 25
+        type: integer
+    type: object
+  greendit-server_internal_dto.PaginatedListResultPostListItemDTO:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/greendit-server_internal_dto.PostListItemDTO'
+        type: array
+      has_more:
+        type: boolean
+      next_cursor:
+        type: string
+    type: object
+  greendit-server_internal_dto.PaginatedResponse:
+    properties:
+      code:
+        type: integer
+      data: {}
+      error: {}
+      message:
+        type: string
+      pagination:
+        $ref: '#/definitions/greendit-server_internal_dto.Pagination'
+    type: object
+  greendit-server_internal_dto.Pagination:
+    properties:
+      has_next:
+        description: 是否有下一页
+        type: boolean
+      has_prev:
+        description: 是否有上一页
+        type: boolean
+      page:
+        description: 当前页码
+        type: integer
+      page_size:
+        description: 每页数量
+        type: integer
+      total:
+        description: 总记录数
+        type: integer
+      total_pages:
+        description: 总页数
+        type: integer
+    type: object
+  greendit-server_internal_dto.PostListItemDTO:
+    properties:
+      comment_count:
+        description: 评论数量
+        type: integer
+      community:
+        allOf:
+        - $ref: '#/definitions/greendit-server_internal_dto.CommunityMinimalDTO'
+        description: 社区信息
+      community_id:
+        description: 社区ID
+        type: integer
+      created_at:
+        description: 创建时间
+        type: string
+      cursor:
+        description: 分页游标
+        type: string
+      id:
+        description: 帖子ID
+        type: integer
+      is_pinned:
+        description: 是否置顶
+        type: boolean
+      is_saved:
+        description: 使用指针类型，未登录时为null，已登录时返回true/false
+        type: boolean
+      next_cursor:
+        description: 下一页的游标（仅在响应列表的最后一项或元数据中返回）
+        type: string
+      score:
+        description: 得分
+        type: integer
+      status:
+        allOf:
+        - $ref: '#/definitions/greendit-server_internal_domain_post.PostStatus'
+        description: 帖子状态
+      summary:
+        description: 帖子摘要
+        type: string
+      title:
+        description: 帖子标题
+        type: string
+      user:
+        allOf:
+        - $ref: '#/definitions/greendit-server_internal_dto.UserMinimalDTO'
+        description: 关联信息（更精简）
+      user_id:
+        description: 作者ID
+        type: integer
+      user_vote:
+        description: 用户投票状态：null=未登录，1=点赞，-1=点踩，0=已登录但未投票
+        type: integer
+      view_count:
+        description: 查看次数
+        type: integer
+    type: object
+  greendit-server_internal_dto.RefreshTokenRequest:
+    properties:
+      refresh_token:
+        description: 刷新令牌（必填）
+        example: eyJhbGciOiJIUzI1NiIs...
+        type: string
+    required:
+    - refresh_token
+    type: object
+  greendit-server_internal_dto.RegisterRequest:
+    properties:
+      address:
+        description: 地址（可选，最大200字符）
+        example: 北京市朝阳区
+        maxLength: 200
+        type: string
+      age:
+        description: 可选个人信息字段
+        example: 25
+        type: integer
+      birthday:
+        description: 生日（可选，格式：YYYY-MM-DD）
+        example: "1999-01-01"
+        type: string
+      email:
+        description: 邮箱（必填，需要有效邮箱格式，最大255字符）
+        example: john@example.com
+        maxLength: 255
+        type: string
+      gender:
+        description: 性别（可选，最大10字符）
+        example: 男
+        maxLength: 10
+        type: string
+      interests:
+        description: 兴趣爱好（可选，最大500字符）
+        example: 编程,音乐,旅行
+        maxLength: 500
+        type: string
+      occupation:
+        description: 职业（可选，最大100字符）
+        example: 软件工程师
+        maxLength: 100
+        type: string
+      password:
+        description: 密码（必填，至少6位字符，最大100字符）
+        example: SecurePass123
+        maxLength: 100
+        minLength: 6
+        type: string
+      username:
+        description: 用户名（必填，3-20字符）
+        example: john_doe
+        maxLength: 20
+        minLength: 3
+        type: string
+      website:
+        description: 个人网站（可选，最大200字符）
+        example: https://example.com
+        maxLength: 200
+        type: string
+    required:
+    - email
+    - password
+    - username
+    type: object
+  greendit-server_internal_dto.RevokeMessageRequest:
+    properties:
+      reason:
+        description: 撤回原因（可选，最大100字符）
+        example: 发错人了
+        maxLength: 100
+        type: string
+    type: object
+  greendit-server_internal_dto.SendMessageRequest:
+    properties:
+      content:
+        description: 私信内容（必填，至少1字符）
+        example: Hi, how are you?
+        minLength: 1
+        type: string
+      recipient_id:
+        description: 接收者用户ID（必填）
+        example: 123
+        type: integer
+      subject:
+        description: 私信主题（必填，1-200字符）
+        example: Hello!
+        maxLength: 200
+        minLength: 1
+        type: string
+    required:
+    - content
+    - recipient_id
+    - subject
+    type: object
+  greendit-server_internal_dto.SubscribeCommunityRequest:
+    properties:
+      notification_enabled:
+        description: 是否启用通知，默认为true（可选）
+        example: true
+        type: boolean
+    type: object
+  greendit-server_internal_dto.UpdateCommentRequest:
+    properties:
+      content:
+        description: 评论内容（必填，最大2000字符）
+        example: Updated comment content
+        maxLength: 2000
+        minLength: 1
+        type: string
+    required:
+    - content
+    type: object
+  greendit-server_internal_dto.UpdateCommunityRequest:
+    properties:
+      banner:
+        description: 社区横幅URL（可选）
+        example: https://example.com/banner.jpg
+        type: string
+      description:
+        description: 社区描述（可选）
+        example: Updated community description
+        type: string
+      icon:
+        description: 社区图标URL（可选）
+        example: https://example.com/icon.jpg
+        type: string
+      rules:
+        description: 社区规则（可选）
+        example: Updated community rules
+        type: string
+      title:
+        description: 社区显示标题（可选）
+        example: Updated Community Title
+        type: string
+    type: object
+  greendit-server_internal_dto.UpdatePostRequest:
+    properties:
+      content_blocks:
+        description: 内容块列表（可选，最多20个）
+        items:
+          $ref: '#/definitions/greendit-server_internal_dto.ContentBlockRequest'
+        maxItems: 20
+        type: array
+      summary:
+        description: 帖子摘要（可选，最大500字符）
+        example: Updated summary
+        maxLength: 500
+        type: string
+      tags:
+        description: 标签列表（可选，最多10个标签）
+        items:
+          type: string
+        maxItems: 10
+        type: array
+      title:
+        description: 帖子标题（可选，最大300字符）
+        example: Updated title
+        maxLength: 300
+        type: string
+    type: object
+  greendit-server_internal_dto.UpdatePrivacySettingsRequest:
+    properties:
+      allow_private_messages:
+        description: 是否允许私信
+        example: true
+        type: boolean
+      is_comments_public:
+        description: 发表的评论是否公开
+        example: true
+        type: boolean
+      is_posts_public:
+        description: Content可见性设置
+        example: true
+        type: boolean
+      is_profile_public:
+        description: 个人信息可见性设置
+        example: true
+        type: boolean
+      is_saved_posts_public:
+        description: 收藏的帖子是否公开
+        example: false
+        type: boolean
+      is_vote_history_public:
+        description: 交互和历史设置
+        example: false
+        type: boolean
+      show_address:
+        description: 是否显示地址
+        example: false
+        type: boolean
+      show_age:
+        description: 个人详细信息可见性设置
+        example: true
+        type: boolean
+      show_bio:
+        description: 是否显示个人简介
+        example: true
+        type: boolean
+      show_birthday:
+        description: 是否显示生日
+        example: true
+        type: boolean
+      show_created_at:
+        description: 是否显示创建时间
+        example: true
+        type: boolean
+      show_email:
+        description: 是否显示邮箱地址
+        example: false
+        type: boolean
+      show_gender:
+        description: 是否显示性别
+        example: true
+        type: boolean
+      show_interests:
+        description: 是否显示兴趣爱好
+        example: true
+        type: boolean
+      show_occupation:
+        description: 是否显示职业
+        example: true
+        type: boolean
+      show_online_status:
+        description: 是否显示在线状态
+        example: true
+        type: boolean
+      show_website:
+        description: 是否显示个人网站
+        example: true
+        type: boolean
+    type: object
+  greendit-server_internal_dto.UpdateProfileRequest:
+    properties:
+      address:
+        description: 地址（可选，最大200字符）
+        example: 北京市朝阳区
+        maxLength: 200
+        type: string
+      age:
+        description: 可选个人信息字段
+        example: 25
+        type: integer
+      avatar:
+        description: 头像URL（可选）
+        example: https://example.com/avatar.jpg
+        type: string
+      bio:
+        description: 个人简介（可选）
+        example: Software developer at XYZ
+        type: string
+      birthday:
+        description: 生日（可选，格式：YYYY-MM-DD）
+        example: "1999-01-01"
+        type: string
+      gender:
+        description: 性别（可选，最大50字符）
+        example: 男
+        maxLength: 50
+        type: string
+      interests:
+        description: 兴趣爱好（可选，最大500字符）
+        example: 编程,音乐,旅行
+        maxLength: 500
+        type: string
+      occupation:
+        description: 职业（可选，最大100字符）
+        example: 软件工程师
+        maxLength: 100
+        type: string
+      website:
+        description: 个人网站（可选，最大200字符）
+        example: https://example.com
+        maxLength: 200
+        type: string
+    type: object
+  greendit-server_internal_dto.UpdateSubscriptionSettingsRequest:
+    properties:
+      mute_until:
+        description: 静音到期时间（RFC3339格式，可选）
+        example: "2024-12-31T23:59:59Z"
+        type: string
+      notification_enabled:
+        description: 是否启用通知（可选）
+        example: true
+        type: boolean
+    type: object
+  greendit-server_internal_dto.UserMinimalDTO:
+    properties:
+      avatar:
+        type: string
+      id:
+        type: integer
+      username:
+        type: string
+    type: object
+  greendit-server_internal_dto.VoteRequest:
+    properties:
+      vote_type:
+        description: 投票类型：1=赞成票(upvote)，-1=反对票(downvote)，0=取消投票
+        example: 1
+        maximum: 1
+        minimum: -1
+        type: integer
+    type: object
+  internal_api_handlers.HealthResponse:
+    properties:
+      services:
+        additionalProperties:
+          $ref: '#/definitions/internal_api_handlers.ServiceStatus'
+        description: 各服务状态
+        type: object
+      status:
+        description: '整体状态: "healthy", "degraded", "unhealthy"'
+        type: string
+      timestamp:
+        description: 检查时间
+        type: string
+      uptime:
+        description: 运行时间
+        type: string
+      version:
+        description: 应用版本
+        type: string
+    type: object
+  internal_api_handlers.ServiceStatus:
+    properties:
+      error:
+        description: 错误信息（如果有）
+        type: string
+      latency:
+        description: 响应延迟
+        type: string
+      status:
+        description: '"healthy", "unhealthy", "disabled"'
+        type: string
+    type: object
+info:
+  contact:
+    email: support@greendit.com
+    name: API Support
+  description: A Reddit-like social platform API built with Go and Gin framework
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://swagger.io/terms/
+  title: Greendit API
+  version: "1.0"
+paths:
+  /admin/communities:
+    get:
+      consumes:
+      - application/json
+      description: 管理员专用：分页获取所有社区的详细资料
+      parameters:
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 全量社区列表
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "403":
+          description: 权限不足
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: '[管理] 获取全量社区'
+      tags:
+      - 社区管理
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: 使用用户名/邮箱和密码进行登录
+      parameters:
+      - description: 登录请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 登录成功返回Token
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 用户名或密码错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 用户登录
+      tags:
+      - 认证
+  /auth/logout:
+    post:
+      consumes:
+      - application/json
+      description: 撤销当前的访问令牌
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 登出成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 用户登出
+      tags:
+      - 认证
+  /auth/profile:
+    get:
+      consumes:
+      - application/json
+      description: 获取登录用户自己的详细资料
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 用户资料详情
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 获取当前用户资料
+      tags:
+      - 认证
+  /auth/refresh:
+    post:
+      consumes:
+      - application/json
+      description: 使用有效 RefreshToken 换取新的 AccessToken 和 RefreshToken
+      parameters:
+      - description: 刷新请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.RefreshTokenRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 返回新Token对
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 刷新令牌无效或已过期
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 刷新令牌
+      tags:
+      - 认证
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: 注册一个新用户并自动登录
+      parameters:
+      - description: 注册请求信息
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 注册成功并返回Token
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 用户注册
+      tags:
+      - 认证
+  /bots:
+    get:
+      description: 获取所有可用的AI机器人信息，包括用户名、头像、简介和AI提供商
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 机器人列表
+          schema:
+            allOf:
+            - $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/greendit-server_internal_dto.BotInfoResponse'
+                  type: array
+              type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 获取机器人列表
+      tags:
+      - 机器人
+  /bots/stats:
+    get:
+      description: 获取机器人交互统计，包括总交互次数、成功率、平均响应时间和Token消耗，需要管理员权限
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 机器人统计数据
+          schema:
+            allOf:
+            - $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/greendit-server_internal_dto.BotStatsResponse'
+              type: object
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "403":
+          description: 无管理员权限
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 获取机器人统计数据
+      tags:
+      - 机器人
+  /comments/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: 删除指定的评论，需要用户认证和评论所有权验证
+      parameters:
+      - description: 评论ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 删除成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "403":
+          description: 权限不足
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 评论不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 删除评论
+      tags:
+      - 评论
+    put:
+      consumes:
+      - application/json
+      description: 更新已存在的评论内容，需要用户认证和评论所有权验证
+      parameters:
+      - description: 评论ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 更新评论信息
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.UpdateCommentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 更新后的评论
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "403":
+          description: 权限不足
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 评论不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 更新评论
+      tags:
+      - 评论
+  /comments/{id}/vote:
+    post:
+      consumes:
+      - application/json
+      description: 对评论进行投票，支持点赞和点踩，以及投票的切换和修改
+      parameters:
+      - description: 评论ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 投票请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.VoteRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 投票操作结果消息
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "201":
+          description: 创建新投票成功消息
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 评论ID无效或请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 评论不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 对评论投票
+      tags:
+      - 投票
+  /communities:
+    get:
+      consumes:
+      - application/json
+      description: 分页获取社区列表，支持排序和搜索
+      parameters:
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: page_size
+        type: integer
+      - description: 排序字段
+        in: query
+        name: order_by
+        type: string
+      - description: 排序方向
+        in: query
+        name: order_direction
+        type: string
+      - description: 搜索关键词
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 社区列表
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 获取社区列表
+      tags:
+      - 社区
+    post:
+      consumes:
+      - application/json
+      description: 创建一个新的社区，需要用户认证
+      parameters:
+      - description: 创建社区请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.CreateCommunityRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 创建成功的社区详情
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 创建社区
+      tags:
+      - 社区
+  /communities/{name}:
+    delete:
+      consumes:
+      - application/json
+      description: 永久删除指定的社区，需要社区创建者权限
+      parameters:
+      - description: 社区名称
+        in: path
+        name: name
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 删除成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "403":
+          description: 权限不足
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 社区不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 删除社区
+      tags:
+      - 社区
+    get:
+      consumes:
+      - application/json
+      description: 根据唯一名称获取特定社区的详细信息
+      parameters:
+      - description: 社区名称
+        in: path
+        name: name
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 社区详情
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 社区不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 获取社区详情
+      tags:
+      - 社区
+    put:
+      consumes:
+      - application/json
+      description: 更新社区资料，需要社区创建者权限
+      parameters:
+      - description: 社区名称
+        in: path
+        name: name
+        required: true
+        type: string
+      - description: 更新社区请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.UpdateCommunityRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 更新后的社区详情
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "403":
+          description: 权限不足
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 社区不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 更新社区
+      tags:
+      - 社区
+  /communities/{name}/posts:
+    get:
+      consumes:
+      - application/json
+      description: 获取指定社区下的所有帖子，支持分页和多种排序方式
+      parameters:
+      - description: 社区名称
+        in: path
+        name: name
+        required: true
+        type: string
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: page_size
+        type: integer
+      - description: 排序字段
+        in: query
+        name: order_by
+        type: string
+      - description: 排序方向
+        in: query
+        name: order_direction
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 帖子列表
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedResponse'
+        "404":
+          description: 社区不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 获取社区帖子列表
+      tags:
+      - 社区
+  /communities/{name}/subscribe:
+    post:
+      consumes:
+      - application/json
+      description: 关注并订阅指定社区，需要用户认证
+      parameters:
+      - description: 社区名称
+        in: path
+        name: name
+        required: true
+        type: string
+      - description: 订阅配置
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.SubscribeCommunityRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 订阅成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 订阅社区
+      tags:
+      - 社区订阅
+  /communities/{name}/subscribers:
+    get:
+      consumes:
+      - application/json
+      description: 分页获取订阅了该社区的用户列表
+      parameters:
+      - description: 社区名称
+        in: path
+        name: name
+        required: true
+        type: string
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 订阅者列表
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 获取社区订阅者
+      tags:
+      - 社区订阅
+  /communities/{name}/subscription:
+    get:
+      consumes:
+      - application/json
+      description: 检查当前用户是否已订阅指定社区
+      parameters:
+      - description: 社区名称
+        in: path
+        name: name
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 订阅状态
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 检查订阅状态
+      tags:
+      - 社区订阅
+  /communities/{name}/subscription/settings:
+    put:
+      consumes:
+      - application/json
+      description: 修改当前用户在该社区的订阅偏好（如通知开关）
+      parameters:
+      - description: 社区名称
+        in: path
+        name: name
+        required: true
+        type: string
+      - description: 订阅设置请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.UpdateSubscriptionSettingsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 设置更新成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 更新订阅设置
+      tags:
+      - 社区订阅
+  /communities/{name}/subscription/stats:
+    get:
+      consumes:
+      - application/json
+      description: 获取指定社区的订阅者总数及活跃订阅者数
+      parameters:
+      - description: 社区名称
+        in: path
+        name: name
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 订阅统计数据
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 获取社区订阅统计
+      tags:
+      - 社区订阅
+  /communities/{name}/unsubscribe:
+    delete:
+      consumes:
+      - application/json
+      description: 取消对指定社区的订阅
+      parameters:
+      - description: 社区名称
+        in: path
+        name: name
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 取消订阅成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 社区不存在或未订阅
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 取消订阅
+      tags:
+      - 社区订阅
+  /health:
+    get:
+      description: 检查所有依赖服务的健康状态，包括数据库、Redis、RabbitMQ等
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 所有服务正常
+          schema:
+            $ref: '#/definitions/internal_api_handlers.HealthResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 部分或全部服务异常
+          schema:
+            $ref: '#/definitions/internal_api_handlers.HealthResponse'
+      summary: 详细健康检查
+      tags:
+      - 系统
+  /livez:
+    get:
+      description: 快速检查服务是否存活
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 服务存活
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: 存活检查
+      tags:
+      - 系统
+  /messages:
+    post:
+      consumes:
+      - application/json
+      description: 向指定用户发送私信，支持离线接收
+      parameters:
+      - description: 发送私信请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.SendMessageRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 发送成功的私信
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "403":
+          description: 权限不足或用户不接收私信
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 发送私信
+      tags:
+      - 私信
+  /messages/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: 删除特定私信（软删除）
+      parameters:
+      - description: 私信ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: 删除成功
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 私信不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 删除私信
+      tags:
+      - 私信
+    get:
+      consumes:
+      - application/json
+      description: 获取特定私信的详细内容
+      parameters:
+      - description: 私信ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 私信详情
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 私信不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 获取私信详情
+      tags:
+      - 私信
+  /messages/{id}/read:
+    put:
+      consumes:
+      - application/json
+      description: 将特定私信标记为已读状态
+      parameters:
+      - description: 私信ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 更新后的私信
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 私信不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 标记私信为已读
+      tags:
+      - 私信
+  /messages/{id}/revoke:
+    post:
+      consumes:
+      - application/json
+      description: 撤回已发送的消息（2分钟内有效）
+      parameters:
+      - description: 消息ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 撤回消息请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.RevokeMessageRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 撤回成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "403":
+          description: 权限不足
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 消息不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 撤回消息
+      tags:
+      - 私信
+  /messages/batch/revoke:
+    post:
+      consumes:
+      - application/json
+      description: 批量撤回多条已发送的消息（2分钟内有效）
+      parameters:
+      - description: 批量撤回消息请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.BatchRevokeMessageRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 批量撤回结果
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 批量撤回消息
+      tags:
+      - 私信
+  /messages/bulk/delete:
+    post:
+      consumes:
+      - application/json
+      description: 批量删除多个私信
+      parameters:
+      - description: 批量操作请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.BulkMessageOperationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 操作结果
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 批量删除
+      tags:
+      - 私信
+  /messages/bulk/read:
+    post:
+      consumes:
+      - application/json
+      description: 批量将多个私信标记为已读
+      parameters:
+      - description: 批量操作请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.BulkMessageOperationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 操作结果
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 批量标记为已读
+      tags:
+      - 私信
+  /messages/connect:
+    get:
+      consumes:
+      - application/json
+      description: 升级HTTP连接为WebSocket实时通讯连接
+      produces:
+      - application/json
+      responses:
+        "101":
+          description: 协议切换成功，WebSocket连接建立
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: WebSocket连接
+      tags:
+      - 私信
+  /messages/conversation/{user_id}:
+    delete:
+      consumes:
+      - application/json
+      description: 删除与特定用户的会话（软删除，停用用户在会话中的活跃状态）
+      parameters:
+      - description: 对话用户ID
+        in: path
+        name: user_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: 删除成功
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 会话不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 删除会话
+      tags:
+      - 私信
+    get:
+      consumes:
+      - application/json
+      description: 获取与特定用户的对话历史记录
+      parameters:
+      - description: 对话用户ID
+        in: path
+        name: user_id
+        required: true
+        type: integer
+      - description: 页码，默认为1
+        in: query
+        name: page
+        type: integer
+      - description: 每页数量，默认为20
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 对话历史
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 获取对话历史
+      tags:
+      - 私信
+  /messages/conversation/{user_id}/read:
+    put:
+      consumes:
+      - application/json
+      description: 标记与特定用户的会话中所有消息为已读
+      parameters:
+      - description: 对话用户ID
+        in: path
+        name: user_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 操作结果
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 会话不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 标记会话为已读
+      tags:
+      - 私信
+  /messages/conversations:
+    get:
+      consumes:
+      - application/json
+      description: 获取用户的所有会话列表，包含最后一条消息和未读数会话中的用户信息只包含ID、用户名和头像
+      parameters:
+      - description: 页码，默认为1
+        in: query
+        name: page
+        type: integer
+      - description: 每页数量，默认为20
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 会话列表（含简化用户信息）
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 获取会话列表
+      tags:
+      - 私信
+  /messages/inbox:
+    get:
+      consumes:
+      - application/json
+      description: 获取用户的收件箱，支持分页返回的消息中用户信息只包含ID、用户名和头像
+      parameters:
+      - description: 页码，默认为1
+        in: query
+        name: page
+        type: integer
+      - description: 每页数量，默认为20
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 收件箱消息列表（含简化用户信息）
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 获取收件箱
+      tags:
+      - 私信
+  /messages/online:
+    get:
+      consumes:
+      - application/json
+      description: 获取当前所有在线用户的ID列表
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 在线用户列表和统计信息
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 获取在线用户列表
+      tags:
+      - 私信
+  /messages/revoked:
+    get:
+      consumes:
+      - application/json
+      description: 获取用户已撤回的消息列表
+      parameters:
+      - description: 页码，默认为1
+        in: query
+        name: page
+        type: integer
+      - description: 每页数量，默认为20
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 已撤回消息列表
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 获取已撤回的消息列表
+      tags:
+      - 私信
+  /messages/search:
+    get:
+      consumes:
+      - application/json
+      description: 在用户的私信中搜索关键词
+      parameters:
+      - description: 搜索关键词
+        in: query
+        name: keyword
+        required: true
+        type: string
+      - description: 开始日期
+        in: query
+        name: start_date
+        type: string
+      - description: 结束日期
+        in: query
+        name: end_date
+        type: string
+      - description: 页码，默认为1
+        in: query
+        name: page
+        type: integer
+      - description: 每页数量，默认为20
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 搜索结果
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 搜索私信
+      tags:
+      - 私信
+  /messages/send:
+    post:
+      consumes:
+      - application/json
+      description: 通过WebSocket发送实时私信给指定用户，同时保存到数据库并创建会话记录
+      parameters:
+      - description: 实时私信请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.DirectMessageRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 发送结果
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 用户不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 发送实时私信
+      tags:
+      - 私信
+  /messages/status/{user_id}:
+    get:
+      consumes:
+      - application/json
+      description: 检查指定用户是否在线
+      parameters:
+      - description: 用户ID
+        in: path
+        name: user_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 用户在线状态信息
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 检查用户在线状态
+      tags:
+      - 私信
+  /messages/unread/count:
+    get:
+      consumes:
+      - application/json
+      description: 获取当前用户未读私信的数量
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 未读私信数量
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 获取未读私信数量
+      tags:
+      - 私信
+  /notifications:
+    get:
+      consumes:
+      - application/json
+      description: 分页获取当前用户的通知列表
+      parameters:
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 通知列表
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 获取通知列表
+      tags:
+      - 通知
+  /notifications/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: 永久删除特定的通知记录
+      parameters:
+      - description: 通知ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: 删除成功
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 通知不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 删除通知
+      tags:
+      - 通知
+    get:
+      consumes:
+      - application/json
+      description: 获取特定通知的详细内容
+      parameters:
+      - description: 通知ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 通知详情
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 通知不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 获取通知详情
+      tags:
+      - 通知
+  /notifications/{id}/read:
+    put:
+      consumes:
+      - application/json
+      description: 将特定通知标记为已读状态
+      parameters:
+      - description: 通知ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功标记
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 通知不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 标记已读
+      tags:
+      - 通知
+  /notifications/broadcast:
+    post:
+      consumes:
+      - application/json
+      description: '[管理专用] 向全体用户或指定用户群体广播系统通知'
+      parameters:
+      - description: 广播通知请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.BroadcastNotificationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 广播结果
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "403":
+          description: 权限不足
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 广播系统通知
+      tags:
+      - 通知管理
+  /notifications/bulk/delete:
+    post:
+      consumes:
+      - application/json
+      description: 永久删除多个指定的通知记录
+      parameters:
+      - description: 批量删除请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.BulkOperationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 操作成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 批量删除通知
+      tags:
+      - 通知管理
+  /notifications/bulk/read:
+    post:
+      consumes:
+      - application/json
+      description: 一键将多个指定的通知标记为已读状态
+      parameters:
+      - description: 批量操作请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.BulkOperationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 操作成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 批量标记已读
+      tags:
+      - 通知管理
+  /notifications/read-all:
+    post:
+      consumes:
+      - application/json
+      description: 一键将当前用户的所有未读通知标记为已读
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 操作成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 全部标记已读
+      tags:
+      - 通知
+  /notifications/settings:
+    get:
+      consumes:
+      - application/json
+      description: 获取当前用户的通知接收偏好设置
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 通知设置详情
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 获取通知设置
+      tags:
+      - 通知设置
+    put:
+      consumes:
+      - application/json
+      description: 更新当前用户的通知接收偏好设置
+      parameters:
+      - description: 更新设置请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.NotificationSettingsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 更新成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 更新通知设置
+      tags:
+      - 通知设置
+  /notifications/stats:
+    get:
+      consumes:
+      - application/json
+      description: 获取用户的通知统计概览
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 统计信息
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.NotificationStatsResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 获取通知统计
+      tags:
+      - 通知
+  /notifications/unread/count:
+    get:
+      consumes:
+      - application/json
+      description: 获取当前用户未读通知的总数
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 未读通知数量
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 获取未读数
+      tags:
+      - 通知
+  /posts:
+    get:
+      consumes:
+      - application/json
+      description: 获取所有帖子列表，支持游标分页、排序、搜索和社区筛选
+      parameters:
+      - description: 社区ID
+        in: query
+        name: community_id
+        type: integer
+      - description: 用户ID
+        in: query
+        name: user_id
+        type: integer
+      - description: 排序字段，默认为created_at (hot, new, top, active)
+        in: query
+        name: order_by
+        type: string
+      - description: 分页游标 (base64编码)
+        in: query
+        name: cursor
+        type: string
+      - description: 每页数量，默认为10
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 帖子列表
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedListResultPostListItemDTO'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 获取帖子列表
+      tags:
+      - 帖子
+    post:
+      consumes:
+      - application/json
+      description: 创建一个新的帖子，支持文字、链接、图片、视频、投票等类型，需要用户认证
+      parameters:
+      - description: 创建帖子信息，包含标题、内容、社区ID、类型(可选)、URL(可选)
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.CreatePostRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 创建成功的帖子
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 创建帖子
+      tags:
+      - 帖子
+  /posts/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: 删除指定的帖子，需要用户认证和帖子所有权验证
+      parameters:
+      - description: 帖子ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 删除成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "403":
+          description: 权限不足
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 帖子不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 删除帖子
+      tags:
+      - 帖子
+    get:
+      consumes:
+      - application/json
+      description: 根据ID获取特定帖子的详细信息
+      parameters:
+      - description: 帖子ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 帖子详情
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 帖子不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 获取帖子详情
+      tags:
+      - 帖子
+    put:
+      consumes:
+      - application/json
+      description: 更新已存在的帖子内容，需要用户认证和帖子所有权验证
+      parameters:
+      - description: 帖子ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 更新帖子信息
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.UpdatePostRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 更新后的帖子
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "403":
+          description: 权限不足
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 帖子不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 更新帖子
+      tags:
+      - 帖子
+  /posts/{id}/comments:
+    get:
+      consumes:
+      - application/json
+      description: 获取特定帖子下的所有评论，支持分页、排序和搜索该接口为可选认证，如果用户已登录，返回的数据中将包含该用户对每条评论的投票状态
+      parameters:
+      - description: 帖子ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 页码，默认为1
+        in: query
+        name: page
+        type: integer
+      - description: 每页数量，默认为10
+        in: query
+        name: page_size
+        type: integer
+      - description: 排序字段
+        in: query
+        name: order_by
+        type: string
+      - description: 排序方向(asc/desc)，默认为desc
+        in: query
+        name: order_direction
+        type: string
+      - description: 搜索关键词
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 评论列表
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedResponse'
+        "400":
+          description: 帖子ID无效
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 获取帖子评论
+      tags:
+      - 评论
+    post:
+      consumes:
+      - application/json
+      description: 在特定帖子下创建新评论，需要用户认证
+      parameters:
+      - description: 帖子ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 创建评论信息
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.CreateCommentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 创建成功的评论
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 创建评论
+      tags:
+      - 评论
+  /posts/{id}/tags:
+    get:
+      consumes:
+      - application/json
+      description: 获取指定帖子关联的所有标签
+      parameters:
+      - description: 帖子ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 标签列表
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 无效的帖子ID
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 获取帖子标签
+      tags:
+      - 标签
+  /posts/{id}/vote:
+    post:
+      consumes:
+      - application/json
+      description: 对帖子进行投票，支持点赞和点踩，以及投票的切换和修改
+      parameters:
+      - description: 帖子ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 投票请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.VoteRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 投票操作结果消息
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "201":
+          description: 创建新投票成功消息
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 帖子ID无效或请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 帖子不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 对帖子投票
+      tags:
+      - 投票
+  /readyz:
+    get:
+      description: 检查服务是否已准备好接收流量
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 服务就绪
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: 服务未就绪
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: 就绪检查
+      tags:
+      - 系统
+  /tags:
+    post:
+      consumes:
+      - application/json
+      description: 创建一个新的标签，需要用户认证
+      parameters:
+      - description: 创建标签请求
+        in: body
+        name: request
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 标签创建成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 创建标签
+      tags:
+      - 标签
+  /tags/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: 删除指定标签，需要用户认证
+      parameters:
+      - description: 标签ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 标签删除成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 标签不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 删除标签
+      tags:
+      - 标签
+    get:
+      consumes:
+      - application/json
+      description: 根据标签ID获取标签详情
+      parameters:
+      - description: 标签ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 标签详情
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 无效的标签ID
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 标签不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 获取标签详情
+      tags:
+      - 标签
+    put:
+      consumes:
+      - application/json
+      description: 更新指定标签的可编辑信息，需要用户认证
+      parameters:
+      - description: 标签ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 更新标签请求
+        in: body
+        name: request
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 标签更新成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 标签不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 更新标签
+      tags:
+      - 标签
+  /tags/popular:
+    get:
+      consumes:
+      - application/json
+      description: 获取按使用频次排序的热门标签列表
+      parameters:
+      - description: 返回数量，默认20，最大100
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 热门标签列表
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 获取热门标签
+      tags:
+      - 标签
+  /tags/search:
+    get:
+      consumes:
+      - application/json
+      description: 根据关键词搜索标签，支持分页
+      parameters:
+      - description: 搜索关键词
+        in: query
+        name: q
+        required: true
+        type: string
+      - description: 页码，默认1
+        in: query
+        name: page
+        type: integer
+      - description: 每页数量，默认20，最大100
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 标签搜索结果
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 搜索标签
+      tags:
+      - 标签
+  /upload/delete:
+    delete:
+      consumes:
+      - application/json
+      description: 删除腾讯云COS上的图片文件
+      parameters:
+      - description: 要删除的文件URL
+        in: body
+        name: url
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 删除成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      tags:
+      - 上传
+  /upload/file:
+    post:
+      consumes:
+      - multipart/form-data
+      description: 上传任意支持的文件类型到腾讯云COS
+      parameters:
+      - description: 要上传的文件
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 上传成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "413":
+          description: 文件太大
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "415":
+          description: 不支持的文件类型
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      tags:
+      - 上传
+  /upload/image:
+    post:
+      consumes:
+      - multipart/form-data
+      description: 上传图片文件到腾讯云COS存储，支持JPEG、PNG、GIF、WebP格式
+      parameters:
+      - description: '图片文件 (支持: jpg, jpeg, png, gif, webp, 最大10MB)'
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 上传成功，返回文件URL和基本信息
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误或文件格式不支持
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权访问，需要Bearer token
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "413":
+          description: 文件太大，超过10MB限制
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "415":
+          description: 不支持的文件类型
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      tags:
+      - 上传
+  /upload/supported-types:
+    get:
+      description: 获取系统支持的所有文件类型和大小限制
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 支持的文件类型列表
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      tags:
+      - 上传
+  /users/{username}:
+    get:
+      consumes:
+      - application/json
+      description: 根据用户名获取用户的公开资料信息
+      parameters:
+      - description: 用户名
+        in: path
+        name: username
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 用户资料详情
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 用户不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 获取用户资料
+      tags:
+      - 用户
+  /users/{username}/comments:
+    get:
+      consumes:
+      - application/json
+      description: 分页获取特定用户发表的评论列表
+      parameters:
+      - description: 用户名
+        in: path
+        name: username
+        required: true
+        type: string
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 评论列表
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 获取用户评论
+      tags:
+      - 用户内容
+  /users/{username}/follow:
+    get:
+      consumes:
+      - application/json
+      description: 检查当前用户是否已关注指定用户
+      parameters:
+      - description: 用户名
+        in: path
+        name: username
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 关注状态
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 用户不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 检查关注状态
+      tags:
+      - 用户交互
+    post:
+      consumes:
+      - application/json
+      description: 关注指定用户，需要认证
+      parameters:
+      - description: 被关注者用户名
+        in: path
+        name: username
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 关注成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 用户不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 关注用户
+      tags:
+      - 用户交互
+  /users/{username}/follow-stats:
+    get:
+      consumes:
+      - application/json
+      description: 获取指定用户的关注数和粉丝数
+      parameters:
+      - description: 用户名
+        in: path
+        name: username
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 关注统计
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 用户不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 获取关注统计
+      tags:
+      - 用户交互
+  /users/{username}/followers:
+    get:
+      consumes:
+      - application/json
+      description: 获取指定用户的粉丝列表（分页）
+      parameters:
+      - description: 用户名
+        in: path
+        name: username
+        required: true
+        type: string
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 粉丝列表
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 获取粉丝列表
+      tags:
+      - 用户交互
+  /users/{username}/following:
+    get:
+      consumes:
+      - application/json
+      description: 获取指定用户关注的人员列表（分页）
+      parameters:
+      - description: 用户名
+        in: path
+        name: username
+        required: true
+        type: string
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 关注列表
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 获取关注列表
+      tags:
+      - 用户交互
+  /users/{username}/owned-comm:
+    get:
+      consumes:
+      - application/json
+      description: 获取该用户作为创建者的社区列表
+      parameters:
+      - description: 用户名
+        in: path
+        name: username
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 拥有的社区列表
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 获取拥有的社区
+      tags:
+      - 用户内容
+  /users/{username}/posts:
+    get:
+      consumes:
+      - application/json
+      description: 分页获取特定用户发布的帖子列表
+      parameters:
+      - description: 用户名
+        in: path
+        name: username
+        required: true
+        type: string
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 帖子列表
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      summary: 获取用户帖子
+      tags:
+      - 用户内容
+  /users/{username}/saved:
+    get:
+      consumes:
+      - application/json
+      description: 获取用户收藏的帖子列表，仅限本人或隐私开放时查看
+      parameters:
+      - description: 用户名
+        in: path
+        name: username
+        required: true
+        type: string
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 收藏帖子列表
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 获取收藏帖子
+      tags:
+      - 用户内容
+  /users/{username}/subscriptions:
+    get:
+      consumes:
+      - application/json
+      description: 获取该用户关注并订阅的社区列表
+      parameters:
+      - description: 用户名
+        in: path
+        name: username
+        required: true
+        type: string
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 订阅的社区列表
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.PaginatedResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 用户不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 获取订阅的社区
+      tags:
+      - 用户内容
+  /users/{username}/unfollow:
+    post:
+      consumes:
+      - application/json
+      description: 取消对指定用户的关注
+      parameters:
+      - description: 用户名
+        in: path
+        name: username
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 取消关注成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 用户不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 取消关注
+      tags:
+      - 用户交互
+  /users/posts/{id}/save:
+    post:
+      consumes:
+      - application/json
+      description: 将指定的帖子添加到当前用户的收藏夹
+      parameters:
+      - description: 帖子ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 收藏成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 帖子不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 收藏帖子
+      tags:
+      - 用户交互
+  /users/posts/{id}/saved:
+    get:
+      consumes:
+      - application/json
+      description: 检查当前用户是否已收藏指定的帖子
+      parameters:
+      - description: 帖子ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 收藏状态
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 帖子不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 检查收藏状态
+      tags:
+      - 用户交互
+  /users/posts/{id}/unsave:
+    delete:
+      consumes:
+      - application/json
+      description: 从当前用户的收藏夹中移除指定的帖子
+      parameters:
+      - description: 帖子ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 取消收藏成功
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "404":
+          description: 帖子不存在
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 取消收藏
+      tags:
+      - 用户交互
+  /users/privacy:
+    put:
+      consumes:
+      - application/json
+      description: 更新当前登录用户的隐私配置
+      parameters:
+      - description: 更新隐私设置请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.UpdatePrivacySettingsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 更新后的用户资料
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 更新隐私设置
+      tags:
+      - 用户
+  /users/profile:
+    put:
+      consumes:
+      - application/json
+      description: 更新当前登录用户的个人资料字段
+      parameters:
+      - description: 更新个人资料请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/greendit-server_internal_dto.UpdateProfileRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 更新后的用户资料
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/greendit-server_internal_dto.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: 更新个人资料
+      tags:
+      - 用户
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and a JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

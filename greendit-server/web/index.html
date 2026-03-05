@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greendit - 首页</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2cbe4e;
+            text-align: center;
+        }
+        .links {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .links a {
+            display: inline-block;
+            margin: 10px;
+            padding: 10px 20px;
+            background-color: #2cbe4e;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+        .links a:hover {
+            background-color: #28a745;
+        }
+        .info {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #e9f7ef;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>欢迎访问 Greendit 服务器</h1>
+        
+        <div class="info">
+            <p>Greendit 是一个类似 Reddit 的社交平台，您可以在这里：</p>
+            <ul>
+                <li>发布和讨论各种话题</li>
+                <li>对帖子和评论进行投票</li>
+                <li>创建和管理子社区</li>
+                <li>与其他用户互动</li>
+            </ul>
+        </div>
+
+        <div class="links">
+            <a href="/docs">API 文档</a>
+            <a href="/health">健康检查</a>
+            <a href="/api/v1/posts">查看帖子</a>
+        </div>
+
+        <div class="info" style="margin-top: 20px;">
+            <p><strong>提示：</strong>这是 Greendit 服务器的主页。要使用完整的功能，请使用支持的客户端或通过 API 文档直接访问 API。</p>
+        </div>
+    </div>
+</body>
+</html>

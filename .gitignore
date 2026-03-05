@@ -1,0 +1,75 @@
+### Go template
+# If you prefer the allow list template instead of the deny list, see community template:
+# https://github.com/github/gitignore/blob/main/community/Golang/Go.AllowList.gitignore
+#
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool, specifically when used with LiteIDE
+*.out
+
+# Dependency directories (remove the comment below to include it)
+# vendor/
+
+# Go workspace file
+go.work
+go.work.sum
+
+#vue workspace file
+./greendit-web/node_modules
+./greendit-web/dist
+./greendit-web/dist-ssr
+./greendit-web/*.local
+greendit-web/.env
+
+# IDE project files
+.idea/
+./greendit-web/.vscode
+./greendit-server/.idea
+.vscode/
+!.vscode/extensions.json
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Logs
+./greendit-web/logs
+./greendit-web/*.log
+./greendit-web/npm-debug.log*
+./greendit-web/yarn-debug.log*
+./greendit-web/yarn-error.log*
+./greendit-web/pnpm-debug.log*
+./greendit-web/-debug.log*
+./greendit-web/QWEN.md
+./greendit-web/backend-api-docs
+
+# server files
+greendit-server/.env
+greendit-server/cos-resource
+greendit-server/logs
+greendit-server/.vscode
+greendit-server/internal/repository_backup
+greendit-server/CLAUDE_DEV_GUIDE.md
+greendit-server/scripts/docker-dev.sh
+greendit-server/QWEN.md
+greendit-server/CLAUDE.md
+greendit-server/GEMINI.md
+
+
+# Others
+./statusline-setup.ps1
+./settings.json
+/enhancedModels
+/model-relation
+/Temp
+greendit-server/docs/roadmap

@@ -1,0 +1,39 @@
+# mockery 配置文件
+# 用于生成服务接口的 Mock 实现
+# 运行: mockery
+
+with-expecter: true
+testonly: true
+dir: "{{.InterfaceDir}}/mocks"
+outpkg: "mocks"
+filename: "mock_{{.InterfaceName | snakecase}}.go"
+mockname: "Mock{{.InterfaceName}}"
+
+packages:
+  greendit-server/internal/services:
+    interfaces:
+      AuthService:
+      UserService:
+      PostService:
+      CommentService:
+      CommunityService:
+      TagService:
+      VoteService:
+      MessageService:
+      NotificationService:
+      UploadService:
+      ServiceManager:
+
+  greendit-server/internal/cache:
+    interfaces:
+      CacheService:
+
+  greendit-server/internal/queue:
+    interfaces:
+      QueueService:
+
+  greendit-server/internal/ports:
+    interfaces:
+      PostRepository:
+      VoteRepository:
+      TagRepository:

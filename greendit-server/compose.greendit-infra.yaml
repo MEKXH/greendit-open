@@ -1,0 +1,207 @@
+name: greendit
+
+services:
+  api:
+    image: ${API_IMAGE:-greendit-server-api:local}
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    ports:
+      - "${API_PORT:-8080}:8080"
+    environment:
+      # Use service-internal addresses for integrated infra stack.
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: mekxh
+      DB_PASSWORD: greendit@pgdb.mekxh
+      DB_NAME: greendit_db
+      DB_SSL_MODE: disable
+      DB_MAX_OPEN_CONNS: ${DB_MAX_OPEN_CONNS:-400}
+      DB_MAX_IDLE_CONNS: ${DB_MAX_IDLE_CONNS:-100}
+
+      SERVER_HOST: ${SERVER_HOST:-0.0.0.0}
+      SERVER_PORT: ${SERVER_PORT:-8080}
+      GIN_MODE: ${GIN_MODE:-release}
+
+      JWT_SECRET: ${JWT_SECRET:-please-change-me}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+
+      LOG_LEVEL: ${LOG_LEVEL:-warn}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      LOG_OUTPUT: stdout
+
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: MEKXH@114514@greendit
+      REDIS_POOL_SIZE: ${REDIS_POOL_SIZE:-200}
+      REDIS_ENABLED: "true"
+
+      RABBITMQ_URL: amqp://mekxh:MEK.XH01@rabbitmq:5672/greendit-dev
+      RABBITMQ_ENABLED: "true"
+      RABBITMQ_PREFETCH_COUNT: ${RABBITMQ_PREFETCH_COUNT:-100}
+
+      COS_SECRET_ID: ${COS_SECRET_ID:-}
+      COS_SECRET_KEY: ${COS_SECRET_KEY:-}
+      COS_REGION: ${COS_REGION:-}
+      COS_BUCKET: ${COS_BUCKET:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - greendit-net
+    stop_grace_period: 30s
+    cpus: "8.0"
+    mem_limit: 16g
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "8.0"
+          memory: 16G
+
+  postgres:
+    image: postgres:17
+    container_name: neom-gdit-pgdb
+    restart: always
+    environment:
+      POSTGRES_USER: mekxh
+      POSTGRES_PASSWORD: greendit@pgdb.mekxh
+      POSTGRES_DB: greendit_db
+    ports:
+      - "50002:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - greendit-net
+    stop_grace_period: 60s
+    # docker compose (非 swarm) 下优先使用 cpus/mem_limit
+    cpus: "8.0"
+    mem_limit: 32g
+    shm_size: 4g
+    command:
+      - "postgres"
+      - "-c"
+      - "max_connections=400"
+      - "-c"
+      - "shared_buffers=8GB"
+      - "-c"
+      - "effective_cache_size=24GB"
+      - "-c"
+      - "work_mem=8MB"
+      - "-c"
+      - "maintenance_work_mem=1GB"
+      - "-c"
+      - "checkpoint_completion_target=0.9"
+      - "-c"
+      - "max_wal_size=8GB"
+      - "-c"
+      - "min_wal_size=1GB"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mekxh -d greendit_db || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "8.0"
+          memory: 32G
+
+  redis:
+    image: redis:8-alpine
+    container_name: neom-gdit-redis
+    restart: always
+    command:
+      - "redis-server"
+      - "/usr/local/etc/redis/redis.conf"
+      - "--maxmemory"
+      - "6gb"
+      - "--maxmemory-policy"
+      - "allkeys-lru"
+      - "--appendonly"
+      - "yes"
+      - "--appendfsync"
+      - "everysec"
+    ports:
+      - "50003:6379"
+    volumes:
+      - ./GreenditRedis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis_data:/data
+    networks:
+      - greendit-net
+    stop_grace_period: 60s
+    cpus: "4.0"
+    mem_limit: 8g
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a 'MEKXH@114514@greendit' ping | grep -q PONG"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: 8G
+
+  rabbitmq:
+    image: rabbitmq:management
+    container_name: neom-gdit-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: mekxh
+      RABBITMQ_DEFAULT_PASS: MEK.XH01
+      RABBITMQ_DEFAULT_VHOST: greendit-dev
+    ports:
+      - "50004:5672"
+      - "50005:15672"
+    volumes:
+      - ./configs/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+      - rabbitmq_data:/var/lib/rabbitmq
+      - rabbitmq_logs:/var/log/rabbitmq
+    networks:
+      - greendit-net
+    stop_grace_period: 90s
+    cpus: "2.0"
+    mem_limit: 4g
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 4G
+
+volumes:
+  pg_data:
+    external: true
+    name: greenditpgsql_db_data
+  redis_data:
+    external: true
+    name: greenditredis_redis-data
+  rabbitmq_data:
+    external: true
+    name: greenditrabbitmq_rabbitmq_data
+  rabbitmq_logs:
+    external: true
+    name: greenditrabbitmq_rabbitmq_logs
+
+networks:
+  greendit-net:
+    driver: bridge

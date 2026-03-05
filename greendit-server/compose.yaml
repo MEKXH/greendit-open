@@ -1,0 +1,180 @@
+# =============================================================================
+# Greendit 生产级编排 (支撑 1000W 用户/高并发规格)
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # 后端 API 服务 (多实例负载均衡准备)
+  # ---------------------------------------------------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        GOPROXY: ${GOPROXY:-https://proxy.golang.com.cn,direct}
+    restart: unless-stopped
+    deploy:
+      replicas: ${API_REPLICAS:-3} # 开启多实例水平扩展
+      resources:
+        limits:
+          cpus: '8.0'
+          memory: 4G
+        reservations:
+          cpus: '2.0'
+          memory: 1G
+    ports:
+      - "${API_PORT:-8080}:8080"
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      DB_SSL_MODE: ${DB_SSL_MODE}
+      # 数据库连接池调优
+      DB_MAX_OPEN_CONNS: ${DB_MAX_OPEN_CONNS:-1000}
+      DB_MAX_IDLE_CONNS: ${DB_MAX_IDLE_CONNS:-100}
+      
+      SERVER_HOST: ${SERVER_HOST}
+      SERVER_PORT: ${SERVER_PORT}
+      GIN_MODE: release # 强制生产模式
+      
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      
+      LOG_LEVEL: warn # 降低日志级别以提升 I/O 性能
+      LOG_FORMAT: json
+      LOG_OUTPUT: stdout
+      
+      # Redis 性能池
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDIS_POOL_SIZE: ${REDIS_POOL_SIZE:-500}
+      REDIS_ENABLED: "true"
+      
+      # RabbitMQ 高吞吐配置
+      RABBITMQ_URL: ${RABBITMQ_URL}
+      RABBITMQ_ENABLED: "true"
+      RABBITMQ_PREFETCH_COUNT: ${RABBITMQ_PREFETCH_COUNT:-100}
+      
+      COS_SECRET_ID: ${COS_SECRET_ID}
+      COS_SECRET_KEY: ${COS_SECRET_KEY}
+      COS_REGION: ${COS_REGION}
+      COS_BUCKET: ${COS_BUCKET}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    networks:
+      - greendit-network
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s # 加快检查频率
+      timeout: 5s
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL 17 (最新主版本，大型 OLTP 优化)
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:17-alpine
+    container_name: greendit-postgres
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '16.0'
+          memory: 16G
+        reservations:
+          cpus: '4.0'
+          memory: 4G
+    environment:
+      POSTGRES_DB: ${DB_NAME:-greendit}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    command:
+      - "postgres"
+      - "-c" "max_connections=1500"
+      - "-c" "shared_buffers=4GB"
+      - "-c" "effective_cache_size=12GB"
+      - "-c" "maintenance_work_mem=1GB"
+      - "-c" "checkpoint_completion_target=0.9"
+      - "-c" "wal_buffers=16MB"
+      - "-c" "default_statistics_target=100"
+      - "-c" "random_page_cost=1.1"
+      - "-c" "effective_io_concurrency=200"
+      - "-c" "work_mem=64MB"
+      - "-c" "min_wal_size=1GB"
+      - "-c" "max_wal_size=4GB"
+    networks:
+      - greendit-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-greendit}"]
+      interval: 10s
+
+  # ---------------------------------------------------------------------------
+  # Redis 8 (最新预览版本，超大规模缓存层)
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:8-alpine
+    container_name: greendit-redis
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 8G
+    command:
+      - "redis-server"
+      - "--maxmemory" "6gb"
+      - "--maxmemory-policy" "allkeys-lru"
+      - "--appendonly" "yes"
+      - "--save" "900 1"
+      - "--save" "300 10"
+      - "--tcp-backlog" "1024"
+    volumes:
+      - redis_data:/data
+    networks:
+      - greendit-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+
+  # ---------------------------------------------------------------------------
+  # RabbitMQ (高可用异步处理中心)
+  # ---------------------------------------------------------------------------
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: greendit-rabbitmq
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 4G
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:-greendit}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-greendit_secret}
+      RABBITMQ_VM_MEMORY_HIGH_WATERMARK: 0.6 # 允许使用 60% 的分配内存
+    ports:
+      - "${RABBITMQ_AMQP_PORT:-5672}:5672"
+      - "${RABBITMQ_MGMT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - greendit-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 20s
+
+volumes:
+  postgres_data:
+  redis_data:
+  rabbitmq_data:
+
+networks:
+  greendit-network:
+    driver: bridge
