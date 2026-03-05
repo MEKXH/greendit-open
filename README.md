@@ -1,4 +1,4 @@
-# 🌿 Greendit - 现代化 Reddit 风格全栈社交社区
+# Greendit - 现代化 Reddit 风格全栈社交社区
 
 <div align="center">
 
@@ -15,12 +15,12 @@
 [![Architecture](https://img.shields.io/badge/Architecture-DDD%2FClean-orange?style=flat)](https://en.wikipedia.org/wiki/Domain-driven_design)
 [![Tailwind](https://img.shields.io/badge/Tailwind-4.1-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Redis](https://img.shields.io/badge/Redis-7.0-DC382D?style=flat&logo=redis&logoColor=white)](https://redis.io/)
+[![Redis](https://img.shields.io/badge/Redis-8.0-DC382D?style=flat&logo=redis&logoColor=white)](https://redis.io/)
 [![RabbitMQ](https://img.shields.io/badge/RabbitMQ-3.12-FF6600?style=flat&logo=rabbitmq&logoColor=white)](https://www.rabbitmq.com/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/MEKXH/greendit/pulls)
 
-[后端详情](./greendit-server/README-zh.md) | [前端详情](./greendit-web/README.md) | [学习教程](./greendit-docs/Greendit项目学习教程.md)
+[后端详情](./greendit-server/README-zh.md) | [前端详情](./greendit-web/README.md) 
 
 </div>
 
@@ -37,7 +37,7 @@ Greendit 是一个遵循现代工程最佳实践构建的社交社区平台。
 ### 🔧 后端核心 (Greendit-Server)
 - **语言引擎**: `Go 1.26` (利用泛型与并发原语)
 - **Web 框架**: `Gin v1.11` (高性能路由引擎)
-- **ORM 映射**: `GORM v1.31` (集成 PostgreSQL 17 特性)
+- **ORM 映射**: `GORM v1.31` 
 - **架构范式**: `DDD`, `Clean Architecture`, `Repository Pattern`, `Dependency Injection`, `Architecture Guardrails`
 - **数据治理**: `DTO 解耦层`, `Transaction Manager` (跨仓储事务), `golang-migrate` (版本化迁移)
 - **中间件**: `JWT (双 Token)`, `CORS`, `Zap (结构化日志)`, `Viper (多环境配置)`, `Rate Limiting`
