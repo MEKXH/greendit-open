@@ -98,9 +98,6 @@ greendit/                           # 🏠 项目根目录
 │   │   ├── views/                  # 🖼️ 页面视图 (20+ 页面)
 │   │   ├── types/                  # 🏷️ TypeScript 类型定义
 │   │   └── utils/                  # 🔨 工具函数
-├── 📁 greendit-mobile/             # 📱 移动端 App (规划中)
-├── 📁 greendit-docs/               # 📚 项目全套教程文档
-└── 📁 docker/                      # 🐳 基础设施环境编排
 ```
 
 ---
